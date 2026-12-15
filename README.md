@@ -1,4 +1,4 @@
-<!--
+
   Deltarune Animate
   Copyright (c) 2026 ralsei_x & AzyrnLMAO
   Includes code/scripts adapted from UndertaleModTool (Copyright (c) UnderminersTeam)
@@ -19,4 +19,3 @@
   Community & Updates:
   Want the latest version or want to share this tool with friends? 
   Please consider sharing our official Discord: https://discord.gg/8FwmCM2euE
--->
