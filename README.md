@@ -19,3 +19,10 @@
   Community & Updates:
   Want the latest version or want to share this tool with friends? 
   Please consider sharing our official Discord: https://discord.gg/8FwmCM2euE
+
+  Install Determination font before continuing!
+  (Or just add your font in Deltarune Animate)
+
+  Deltarune Animate was coded by AzyrnLMAO and Designed by ralsei_x
+
+  Don't forget to Subscribe to @ralsei_x on Youtube!
