@@ -10155,6 +10155,7 @@ const mf=MENUS.files;MENUS.files=()=>{const a=mf();a.push('-',{l:'Export app dat
 </script>
 <script>
 /* Google Drive backup (optional). Using it on this device only needs nothing. Saves projects, custom library, pixel docs and preferences in the app's hidden Drive folder. Never game files. */
+window.DRA_GOOGLE_CLIENT_ID='710319494343-7ke6rf5crk5docp4cimrmu7h442u92tk.apps.googleusercontent.com';
 (function(){
 const SKIP=['dra.last','dra.reopening','dra.loss','dra.had','dra.games','dra.acct'],STORES=['projects','blobs','userlib','p'],FILE='dra-backup.json',API='https://www.googleapis.com/drive/v3/files';
 let TOK=null,TEXP=0,gsi=null;
@@ -10196,7 +10197,7 @@ function signOut(){const had=!!TOK;if(TOK&&window.google&&google.accounts)try{go
 function dialog(){
   const st=el('div',{class:'hint'},TOK?'Connected to Google Drive. Ready.':'Not connected yet.');const set=t=>{st.textContent=t;};
   const run=fn=>async()=>{try{await fn(set);}catch(e){set('Error: '+(e&&e.message||e));}};
-  const inp=el('input',{type:'text',placeholder:'Google Client ID (xxxx.apps.googleusercontent.com)',value:cid(),style:'width:100%'});
+  const inp=el('input',{type:'text',placeholder:'Google Client ID (xxxx.apps.googleusercontent.com)',value:cid(),style:'width:100%;display:'+(window.DRA_GOOGLE_CLIENT_ID?'none':'block')});
   inp.onchange=()=>{try{localStorage.setItem('dra.gcid',inp.value.trim());}catch(e){}};
   modal('Google Drive backup',el('div',{},
     el('div',{class:'hint'},'Optional. Saves your projects, custom sprites, fonts, pixel drawings and preferences to a hidden app folder in your own Google Drive. Game files (data.win) are never uploaded.'),
@@ -10204,7 +10205,7 @@ function dialog(){
       el('button',{class:'pri',onclick:run(async s=>{inp.onchange();await token();s('Connected to Google Drive.');})},'Connect Google Drive'),
       el('button',{onclick:run(backup)},'Back up now'),el('button',{onclick:run(restore)},'Restore'),
       el('button',{onclick:()=>{signOut();try{localStorage.removeItem('dra.acct');}catch(e){}gate();}},'Disconnect')),
-    st,el('div',{class:'hint'},'Needs a Google Client ID (Google Cloud > APIs & Services > Credentials > OAuth client ID, type Web). Enable the Drive API and add this page\'s address as an authorized JavaScript origin. It works only over https or localhost, not from a file or most app wrappers. Apple accounts: use "Export app data" and save the file to iCloud Drive.')),[['Close']]);
+    st,el('div',{class:'hint',style:'display:'+(window.DRA_GOOGLE_CLIENT_ID?'none':'block')},'Needs a Google Client ID (Google Cloud > APIs & Services > Credentials > OAuth client ID, type Web). Enable the Drive API and add this page\'s address as an authorized JavaScript origin. It works only over https or localhost, not from a file or most app wrappers. Apple accounts: use "Export app data" and save the file to iCloud Drive.')),[['Close']]);
 }
 /* start screen: Connect Google Drive or use this device only (asked once, change it any time in Files) */
 function gate(force){
@@ -10214,7 +10215,7 @@ function gate(force){
   const st=el('div',{class:'hint',style:'min-height:1.2rem;margin:.6rem 0'},''),set=t=>{st.textContent=t;};
   const done=m=>{try{localStorage.setItem('dra.acct',m);}catch(e){}ov.remove();};
   const ic=b=>el('img',{src:'data:image/png;base64,'+b,style:'width:1.3rem;height:1.3rem;image-rendering:pixelated;vertical-align:middle;margin-right:.5rem'});
-  const inp=el('input',{type:'text',placeholder:'Google Client ID (xxxx.apps.googleusercontent.com)',value:cid(),style:'width:100%;margin:.4rem 0'});
+  const inp=el('input',{type:'text',placeholder:'Google Client ID (xxxx.apps.googleusercontent.com)',value:cid(),style:'width:100%;margin:.4rem 0;display:'+(window.DRA_GOOGLE_CLIENT_ID?'none':'block')});
   const extra=el('div',{});
   const setup=el('div',{class:'hint',style:'display:'+(cid()?'none':'block')+';border:2px solid var(--dim);padding:.5rem;margin:.5rem 0'},
     'One-time setup (free): 1) Open ',el('a',{href:'https://console.cloud.google.com/apis/credentials',target:'_blank',rel:'noopener',style:'color:var(--cyan)'},'Google Cloud Console > Credentials'),
@@ -10225,12 +10226,15 @@ function gate(force){
     extra.innerHTML='';set('A backup from '+new Date(f.modifiedTime).toLocaleString()+' was found.');
     extra.append(el('button',{class:'pri',onclick:async()=>{try{done('google');await restore(()=>{});}catch(e){toast('Restore failed: '+(e&&e.message||e),5000);}}},'Restore it'),el('button',{onclick:()=>{done('google');toast('Google Drive connected');}},'Start fresh'));
   }catch(e){set('Could not connect: '+(e&&e.message||e));}};
-  ov.append(el('div',{style:'max-width:26rem;width:100%;border:3px solid var(--line);padding:1.2rem;background:var(--panel);box-shadow:0 0 0 3px var(--void)'},
+  ov.append(el('div',{style:'position:relative;z-index:1;max-width:26rem;width:100%;border:3px solid var(--line);padding:1.2rem;background:var(--panel);box-shadow:0 0 0 3px var(--void)'},
     el('h2',{style:'margin:.2rem 0 .8rem'},'Welcome'),
     el('div',{class:'hint'},'Connect your Google Drive to save your projects, custom sprites and settings. Game files are never uploaded.'),
     inp,el('div',{class:'fr'},el('button',{class:'pri',onclick:goG},ic('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA50lEQVR4AaSQsQ3CMBBFndSRaEHUzECPKBkgPQxAT80Y9AxAiehTMAETUCKlN34nnXWOLoBE5J+z/797sVIH53msl9GT0xoKgA55jXhengGENP0i2ysAayhgce0qK/WHVQCzfVf4DBZGOljP7uv+EmLKg0JsiG9FhqwnN1BjGKr/qRYAr3F17OOY6P8KoGlMgP8CAC4Ak1MrP5RAdTs0lZX6WutmEyoO82dLCR5EgvTiyqnkBVhuoMOaeBC8+3SnLbkK4LU9yy2ymzYMWCVLlkL4OoYA2HgQfE86TJYBHIAg9p7IkM3eAAAA//+C42EfAAAABklEQVQDAGF0eTMnLZgtAAAAAElFTkSuQmCC'),'Connect Google Drive')),
     st,setup,extra));
-  document.body.append(ov);
+  const cvs=document.createElement('canvas');cvs.style.cssText='position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:0';ov.insertBefore(cvs,ov.firstChild);
+  /* the same animated Dark World battle background as the main menu */
+  const tick=()=>{if(!ov.isConnected)return;try{const r=ov.getBoundingClientRect(),sc=Math.max(.25,+PR.homeBgScale||1),k=Math.max(.25,Math.max(1,Math.round(Math.max(r.width,1)/640))*sc),w=Math.max(16,Math.ceil(r.width/k)),h=Math.max(16,Math.ceil(r.height/k));if(cvs.width!==w||cvs.height!==h){cvs.width=w;cvs.height=h;}const g=cvs.getContext('2d');g.imageSmoothingEnabled=false;drawBattleGrid(g,w,h,PR.reduceFx?0:performance.now()/1000,{color:PR.homeBgColor,lineA:PR.homeBgLineA,lineB:PR.homeBgLineB,speed:PR.homeBgSpeed});}catch(e){}setTimeout(tick,33);};
+  document.body.append(ov);tick();
 }
 gate();
 const mf=MENUS.files;MENUS.files=()=>{const a=mf();a.push({l:'Google Drive backup',fn:dialog});if(TOK)a.push({l:'Disconnect Google Drive',fn:()=>{signOut();try{localStorage.removeItem('dra.acct');}catch(e){}gate();}});return a;};
