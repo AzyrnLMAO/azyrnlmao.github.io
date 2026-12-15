@@ -10154,7 +10154,7 @@ const mf=MENUS.files;MENUS.files=()=>{const a=mf();a.push('-',{l:'Export app dat
 })();
 </script>
 <script>
-/* Google Drive backup (optional). Guest use needs nothing. Saves projects, custom library, pixel docs and preferences in the app's hidden Drive folder. Never game files. */
+/* Google Drive backup (optional). Using it on this device only needs nothing. Saves projects, custom library, pixel docs and preferences in the app's hidden Drive folder. Never game files. */
 (function(){
 const SKIP=['dra.last','dra.reopening','dra.loss','dra.had','dra.games','dra.acct'],STORES=['projects','blobs','userlib','p'],FILE='dra-backup.json',API='https://www.googleapis.com/drive/v3/files';
 let TOK=null,TEXP=0,gsi=null;
@@ -10166,7 +10166,7 @@ async function token(){
   await loadGsi();
   return new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:cid(),scope:'https://www.googleapis.com/auth/drive.appdata',
     callback:r=>{if(r.error)return rej(new Error(r.error_description||r.error));TOK=r.access_token;TEXP=Date.now()+(+r.expires_in||3600)*1000;res(TOK);},
-    error_callback:e=>rej(new Error((e&&e.type)||'sign-in cancelled'))});c.requestAccessToken({});});
+    error_callback:e=>rej(new Error((e&&e.type)||'connection cancelled'))});c.requestAccessToken({});});
 }
 const hdr=t=>({Authorization:'Bearer '+t});
 async function findFile(t){const r=await fetch(API+'?spaces=appDataFolder&fields=files(id,modifiedTime)&q='+encodeURIComponent("name='"+FILE+"'"),{headers:hdr(t)});if(!r.ok)throw new Error('Drive said '+r.status);const j=await r.json();return (j.files||[])[0]||null;}
@@ -10194,21 +10194,21 @@ async function restore(set){
 }
 function signOut(){const had=!!TOK;if(TOK&&window.google&&google.accounts)try{google.accounts.oauth2.revoke(TOK);}catch(e){}TOK=null;TEXP=0;return had;}
 function dialog(){
-  const st=el('div',{class:'hint'},TOK?'Signed in. Ready.':'Guest mode: everything stays on this device.');const set=t=>{st.textContent=t;};
+  const st=el('div',{class:'hint'},TOK?'Connected to Google Drive. Ready.':'Not connected yet.');const set=t=>{st.textContent=t;};
   const run=fn=>async()=>{try{await fn(set);}catch(e){set('Error: '+(e&&e.message||e));}};
   const inp=el('input',{type:'text',placeholder:'Google Client ID (xxxx.apps.googleusercontent.com)',value:cid(),style:'width:100%'});
   inp.onchange=()=>{try{localStorage.setItem('dra.gcid',inp.value.trim());}catch(e){}};
   modal('Google Drive backup',el('div',{},
     el('div',{class:'hint'},'Optional. Saves your projects, custom sprites, fonts, pixel drawings and preferences to a hidden app folder in your own Google Drive. Game files (data.win) are never uploaded.'),
     inp,el('div',{class:'fr'},
-      el('button',{class:'pri',onclick:run(async s=>{inp.onchange();await token();s('Signed in.');})},'Continue with Google'),
+      el('button',{class:'pri',onclick:run(async s=>{inp.onchange();await token();s('Connected to Google Drive.');})},'Connect Google Drive'),
       el('button',{onclick:run(backup)},'Back up now'),el('button',{onclick:run(restore)},'Restore'),
-      el('button',{onclick:()=>{signOut();try{localStorage.setItem('dra.acct','guest');}catch(e){}set('Signed out. Guest mode.');}},'Sign out')),
+      el('button',{onclick:()=>{signOut();try{localStorage.removeItem('dra.acct');}catch(e){}gate();}},'Disconnect')),
     st,el('div',{class:'hint'},'Needs a Google Client ID (Google Cloud > APIs & Services > Credentials > OAuth client ID, type Web). Enable the Drive API and add this page\'s address as an authorized JavaScript origin. It works only over https or localhost, not from a file or most app wrappers. Apple accounts: use "Export app data" and save the file to iCloud Drive.')),[['Close']]);
 }
-/* start screen: Continue with Google or as a guest (asked once, change it any time in Files) */
+/* start screen: Connect Google Drive or use this device only (asked once, change it any time in Files) */
 function gate(force){
-  if(!force&&localStorage.getItem('dra.acct'))return;
+  if(!force&&localStorage.getItem('dra.acct')==='google')return;
   const old=document.getElementById('draGate');if(old)old.remove();
   const ov=el('div',{id:'draGate',style:'position:fixed;inset:0;z-index:2147483000;background:var(--void);color:var(--text);font-family:var(--ui2);display:flex;align-items:center;justify-content:center;padding:1rem;overflow:auto'});
   const st=el('div',{class:'hint',style:'min-height:1.2rem;margin:.6rem 0'},''),set=t=>{st.textContent=t;};
@@ -10218,22 +10218,22 @@ function gate(force){
   const extra=el('div',{});
   const setup=el('div',{class:'hint',style:'display:'+(cid()?'none':'block')+';border:2px solid var(--dim);padding:.5rem;margin:.5rem 0'},
     'One-time setup (free): 1) Open ',el('a',{href:'https://console.cloud.google.com/apis/credentials',target:'_blank',rel:'noopener',style:'color:var(--cyan)'},'Google Cloud Console > Credentials'),
-    '. 2) Create credentials > OAuth client ID > Web application. 3) Under Authorized JavaScript origins add the address this page is opened from (https or localhost only). 4) Enable the Google Drive API. 5) Paste the Client ID into the box above and press Continue with Google again.');
-  const goG=async()=>{try{localStorage.setItem('dra.gcid',inp.value.trim());if(!cid()){setup.style.display='block';throw new Error('Google needs a Client ID before it can show its sign-in window. See the steps below.');}
-    set('Opening Google...');const t=await token();set('Signed in. Looking for a backup...');const f=await findFile(t);
-    if(!f){done('google');toast('Signed in with Google');return;}
+    '. 2) Create credentials > OAuth client ID > Web application. 3) Under Authorized JavaScript origins add the address this page is opened from (https or localhost only). 4) Enable the Google Drive API. 5) Paste the Client ID into the box above and press Connect Google Drive again.');
+  const goG=async()=>{try{localStorage.setItem('dra.gcid',inp.value.trim());if(!cid()){setup.style.display='block';throw new Error('Google needs a Client ID before it can ask for Drive access. See the steps below.');}
+    set('Opening Google Drive permission window...');const t=await token();set('Connected. Looking for a backup in your Drive...');const f=await findFile(t);
+    if(!f){done('google');toast('Google Drive connected');return;}
     extra.innerHTML='';set('A backup from '+new Date(f.modifiedTime).toLocaleString()+' was found.');
-    extra.append(el('button',{class:'pri',onclick:async()=>{try{done('google');await restore(()=>{});}catch(e){toast('Restore failed: '+(e&&e.message||e),5000);}}},'Restore it'),el('button',{onclick:()=>{done('google');toast('Signed in with Google');}},'Start fresh'));
-  }catch(e){set('Could not sign in: '+(e&&e.message||e));}};
+    extra.append(el('button',{class:'pri',onclick:async()=>{try{done('google');await restore(()=>{});}catch(e){toast('Restore failed: '+(e&&e.message||e),5000);}}},'Restore it'),el('button',{onclick:()=>{done('google');toast('Google Drive connected');}},'Start fresh'));
+  }catch(e){set('Could not connect: '+(e&&e.message||e));}};
   ov.append(el('div',{style:'max-width:26rem;width:100%;border:3px solid var(--line);padding:1.2rem;background:var(--panel);box-shadow:0 0 0 3px var(--void)'},
     el('h2',{style:'margin:.2rem 0 .8rem'},'Welcome'),
-    el('div',{class:'hint'},'Save your projects, custom sprites and settings to your own Google Drive, or stay a guest and keep everything on this device. Game files are never uploaded.'),
-    inp,el('div',{class:'fr'},el('button',{class:'pri',onclick:goG},ic('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA50lEQVR4AaSQsQ3CMBBFndSRaEHUzECPKBkgPQxAT80Y9AxAiehTMAETUCKlN34nnXWOLoBE5J+z/797sVIH53msl9GT0xoKgA55jXhengGENP0i2ysAayhgce0qK/WHVQCzfVf4DBZGOljP7uv+EmLKg0JsiG9FhqwnN1BjGKr/qRYAr3F17OOY6P8KoGlMgP8CAC4Ak1MrP5RAdTs0lZX6WutmEyoO82dLCR5EgvTiyqnkBVhuoMOaeBC8+3SnLbkK4LU9yy2ymzYMWCVLlkL4OoYA2HgQfE86TJYBHIAg9p7IkM3eAAAA//+C42EfAAAABklEQVQDAGF0eTMnLZgtAAAAAElFTkSuQmCC'),'Continue with Google'),el('button',{onclick:()=>done('guest')},ic('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZklEQVR4AdyQSwoAIQxDHe9/55GISnkSLLizILQxn2otpn6UoRVr4ATEN4MZTKLDNwMKT/MycAk0IG8ZkJidKx2zwqm73yCb6Hivb/CNcu8Xfv8HCpETT8RjH3nC+wZqeBFn9Y7TAAAA//9gJNx9AAAABklEQVQDALkSQAlAH+rBAAAAAElFTkSuQmCC'),'Continue as guest')),
-    st,setup,extra,el('div',{class:'hint'},'Apple accounts: continue as a guest, then use Files > Export app data and save the file to iCloud Drive.')));
+    el('div',{class:'hint'},'Connect your Google Drive to save your projects, custom sprites and settings. Game files are never uploaded.'),
+    inp,el('div',{class:'fr'},el('button',{class:'pri',onclick:goG},ic('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA50lEQVR4AaSQsQ3CMBBFndSRaEHUzECPKBkgPQxAT80Y9AxAiehTMAETUCKlN34nnXWOLoBE5J+z/797sVIH53msl9GT0xoKgA55jXhengGENP0i2ysAayhgce0qK/WHVQCzfVf4DBZGOljP7uv+EmLKg0JsiG9FhqwnN1BjGKr/qRYAr3F17OOY6P8KoGlMgP8CAC4Ak1MrP5RAdTs0lZX6WutmEyoO82dLCR5EgvTiyqnkBVhuoMOaeBC8+3SnLbkK4LU9yy2ymzYMWCVLlkL4OoYA2HgQfE86TJYBHIAg9p7IkM3eAAAA//+C42EfAAAABklEQVQDAGF0eTMnLZgtAAAAAElFTkSuQmCC'),'Connect Google Drive')),
+    st,setup,extra));
   document.body.append(ov);
 }
 gate();
-const mf=MENUS.files;MENUS.files=()=>{const a=mf();a.push({l:'Welcome screen (Google or guest)',fn:()=>gate(true)},{l:'Google Drive backup (or stay a guest)',fn:dialog});if(TOK)a.push({l:'Sign out of Google',fn:()=>{signOut();toast('Signed out. You are a guest now.');}});return a;};
+const mf=MENUS.files;MENUS.files=()=>{const a=mf();a.push({l:'Google Drive backup',fn:dialog});if(TOK)a.push({l:'Disconnect Google Drive',fn:()=>{signOut();try{localStorage.removeItem('dra.acct');}catch(e){}gate();}});return a;};
 })();
 </script>
 </body>
