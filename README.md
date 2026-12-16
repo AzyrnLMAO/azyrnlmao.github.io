@@ -25,4 +25,7 @@
 
   Deltarune Animate was coded by AzyrnLMAO and Designed by ralsei_x
 
+  Here is where you can access Deltarune Animate:
+  azyrnlmao.github.io
+
   Don't forget to Subscribe to @ralsei_x on Youtube!
