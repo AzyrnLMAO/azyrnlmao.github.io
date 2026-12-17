@@ -14,11 +14,11 @@
   GNU General Public License for more details.
 
   You should have received a copy of the GNU General Public License
-  along with this program. If not, see <https://gnu.org>.
+  along with this program. If not, see <https://gnu.org](https://www.gnu.org/licenses/gpl-3.0.en.html>.
 
   Community & Updates:
   Want the latest version or want to share this tool with friends? 
-  Please consider sharing our official Discord: https://discord.gg/8FwmCM2euE
+  Please consider sharing our official Discord: <https://discord.gg/8FwmCM2euE>
 
   Install Determination font before continuing!
   (Or just add your font in Deltarune Animate)
@@ -26,6 +26,6 @@
   Deltarune Animate was coded by AzyrnLMAO and Designed by ralsei_x
 
   Here is where you can access Deltarune Animate:
-  https://azyrnlmao.github.io
+  <https://azyrnlmao.github.io>
 
   Don't forget to Subscribe to @ralsei_x on Youtube!
