@@ -29,3 +29,5 @@
   <https://azyrnlmao.github.io>
 
   Don't forget to Subscribe to @ralsei_x on Youtube!
+
+  Privacy Policy: <https://azyrnlmao.github.io/privacy.html>
